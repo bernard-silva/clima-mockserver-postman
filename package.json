@@ -1,0 +1,14 @@
+{
+  "name": "postman-api-mock",
+  "version": "1.0.0",
+  "description": "Collection Postman de uma API de clima mockada, com variáveis e testes",
+  "private": true,
+  "scripts": {
+    "mock": "node mock/server.js",
+    "test": "node mock/run-tests.js"
+  },
+  "devDependencies": {
+    "newman": "^6.2.1",
+    "newman-reporter-htmlextra": "^1.23.1"
+  }
+}

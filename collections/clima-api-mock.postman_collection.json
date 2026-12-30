@@ -1,0 +1,520 @@
+{
+  "info": {
+    "_postman_id": "3b6e1f7a-8c2d-4e9f-a1b2-c3d4e5f60718",
+    "name": "Clima API Mock",
+    "description": "API de clima mockada para estudo de requests, variáveis, testes e mock server.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "favoritoId",
+      "value": ""
+    },
+    {
+      "key": "apelido",
+      "value": "Minha cidade"
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Teste comum a todas as requests: tempo de resposta (variável global)",
+          "const limite = Number(pm.globals.get('tempoMaximoMs'));",
+          "pm.test('Tempo de resposta abaixo de ' + limite + ' ms', () => {",
+          "  pm.expect(pm.response.responseTime).to.be.below(limite);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Clima",
+      "item": [
+        {
+          "name": "Buscar clima por cidade",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Variável local: não é salva; no Runner e no Newman dura até o fim da execução",
+                  "pm.variables.set('cidadeBusca', pm.environment.get('cidade'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "",
+                  "const json = pm.response.json();",
+                  "pm.test('Retorna a cidade pesquisada', () => {",
+                  "  pm.expect(json.cidade).to.eql('São Paulo');",
+                  "});",
+                  "pm.test('Descrição em português', () => {",
+                  "  pm.expect(json.idioma).to.eql(pm.globals.get('idioma'));",
+                  "  pm.expect(json.descricao).to.be.a('string');",
+                  "});",
+                  "pm.test('Temperatura é numérica', () => {",
+                  "  pm.expect(json.temperatura).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clima?cidade={{cidadeBusca}}&lang={{idioma}}&units={{unidade}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clima"
+              ],
+              "query": [
+                {
+                  "key": "cidade",
+                  "value": "{{cidadeBusca}}"
+                },
+                {
+                  "key": "lang",
+                  "value": "{{idioma}}"
+                },
+                {
+                  "key": "units",
+                  "value": "{{unidade}}"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "São Paulo",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/clima?cidade=Sao Paulo&lang={{idioma}}&units={{unidade}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clima"
+                  ],
+                  "query": [
+                    {
+                      "key": "cidade",
+                      "value": "Sao Paulo"
+                    },
+                    {
+                      "key": "lang",
+                      "value": "{{idioma}}"
+                    },
+                    {
+                      "key": "units",
+                      "value": "{{unidade}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"cidade\": \"São Paulo\",\n  \"pais\": \"BR\",\n  \"temperatura\": 24.5,\n  \"sensacao\": 25.1,\n  \"umidade\": 68,\n  \"descricao\": \"céu limpo\",\n  \"idioma\": \"pt_br\",\n  \"unidade\": \"metric\"\n}"
+            },
+            {
+              "name": "Recife",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/clima?cidade=Recife&lang={{idioma}}&units={{unidade}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clima"
+                  ],
+                  "query": [
+                    {
+                      "key": "cidade",
+                      "value": "Recife"
+                    },
+                    {
+                      "key": "lang",
+                      "value": "{{idioma}}"
+                    },
+                    {
+                      "key": "units",
+                      "value": "{{unidade}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"cidade\": \"Recife\",\n  \"pais\": \"BR\",\n  \"temperatura\": 29.8,\n  \"sensacao\": 33,\n  \"umidade\": 79,\n  \"descricao\": \"nuvens dispersas\",\n  \"idioma\": \"pt_br\",\n  \"unidade\": \"metric\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Buscar cidade inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Mensagem de erro', () => {",
+                  "  pm.expect(pm.response.json().erro).to.eql('Cidade não encontrada');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-mock-response-code",
+                "value": "404"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clima?cidade=Atlantida&lang={{idioma}}&units={{unidade}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clima"
+              ],
+              "query": [
+                {
+                  "key": "cidade",
+                  "value": "Atlantida"
+                },
+                {
+                  "key": "lang",
+                  "value": "{{idioma}}"
+                },
+                {
+                  "key": "units",
+                  "value": "{{unidade}}"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Cidade não encontrada",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-mock-response-code",
+                    "value": "404"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/clima?cidade=Atlantida&lang={{idioma}}&units={{unidade}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clima"
+                  ],
+                  "query": [
+                    {
+                      "key": "cidade",
+                      "value": "Atlantida"
+                    },
+                    {
+                      "key": "lang",
+                      "value": "{{idioma}}"
+                    },
+                    {
+                      "key": "units",
+                      "value": "{{unidade}}"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"erro\": \"Cidade não encontrada\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Previsão (resposta dinâmica)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Retorna 3 dias de previsão', () => {",
+                  "  pm.expect(json.previsao).to.have.lengthOf(3);",
+                  "});",
+                  "pm.test('Máxima maior ou igual à mínima', () => {",
+                  "  json.previsao.forEach((dia) => pm.expect(dia.maxima).to.be.at.least(dia.minima));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clima/previsao?cidade={{cidade}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clima",
+                "previsao"
+              ],
+              "query": [
+                {
+                  "key": "cidade",
+                  "value": "{{cidade}}"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Previsão dinâmica",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/clima/previsao?cidade={{cidade}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clima",
+                    "previsao"
+                  ],
+                  "query": [
+                    {
+                      "key": "cidade",
+                      "value": "{{cidade}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"cidade\": \"Sao Paulo\",\n  \"previsao\": [\n    {\n      \"dia\": 1,\n      \"minima\": 0,\n      \"maxima\": {{$randomInt}}\n    },\n    {\n      \"dia\": 2,\n      \"minima\": 0,\n      \"maxima\": {{$randomInt}}\n    },\n    {\n      \"dia\": 3,\n      \"minima\": 0,\n      \"maxima\": {{$randomInt}}\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Favoritos",
+      "item": [
+        {
+          "name": "Adicionar favorito",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Favorito criado com id', () => pm.expect(json.id).to.exist);",
+                  "",
+                  "// Guarda o id na variável da collection para a próxima request",
+                  "pm.collectionVariables.set('favoritoId', json.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cidade\": \"{{cidade}}\",\n  \"apelido\": \"{{apelido}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/favoritos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favoritos"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Criado",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"cidade\": \"{{cidade}}\",\n  \"apelido\": \"{{apelido}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/favoritos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "favoritos"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 101,\n  \"cidade\": \"Sao Paulo\",\n  \"apelido\": \"Minha cidade\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Atualizar apelido do favorito",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Atualiza o favorito salvo', () => {",
+                  "  pm.expect(String(json.id)).to.eql(String(pm.collectionVariables.get('favoritoId')));",
+                  "  pm.expect(json.apelido).to.eql('Terra da garoa');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"apelido\": \"Terra da garoa\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/favoritos/{{favoritoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favoritos",
+                "{{favoritoId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Atualizado",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"apelido\": \"Terra da garoa\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/favoritos/101",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "favoritos",
+                    "101"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 101,\n  \"cidade\": \"Sao Paulo\",\n  \"apelido\": \"Terra da garoa\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
